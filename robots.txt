@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jack1412.github.io/sitemap.xml
