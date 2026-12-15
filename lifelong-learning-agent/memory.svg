@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 350" fill="#213c53" font-family="system-ui, sans-serif" text-anchor="middle">
+<title>第 2 条和第 389 条记忆共同回答 XP-9559 的续航问题</title>
+<defs><pattern id="slots" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="9" height="9" rx="2" fill="#d4e4ef"/></pattern><marker id="arr" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto"><path fill="#45647f" d="M0 0L10 5L0 10Z"/></marker></defs>
+<text x="240" y="32" font-size="27" font-weight="750" fill="#266ba9">Fast Weight</text>
+<g stroke="#45647f" stroke-width="1.6">
+<rect x="28" y="54" width="194" height="70" rx="10" fill="#f8e2be"/>
+<rect x="258" y="54" width="194" height="70" rx="10" fill="#d1e8d4"/>
+<rect x="39" y="154" width="402" height="92" rx="10" fill="white"/>
+<path fill="none" marker-end="url(#arr)" d="M125 124v28"/><path marker-end="url(#arr)" d="M355 124v28"/><path marker-end="url(#arr)" d="M240 246v28"/>
+<rect x="87" y="276" width="306" height="60" rx="12" fill="#234e76" stroke="#234e76"/></g>
+<g font-size="15"><text x="125" y="78">第 2 条 · 能耗</text><text x="355" y="78">第 389 条 · 电量</text></g>
+<g font-size="19" font-weight="700"><text x="125" y="106">10 kWh / 100 km</text><text x="355" y="106">97 kWh</text></g>
+<text x="240" y="179" font-size="16" font-weight="650">重载记忆层 · 1,000 条事实</text>
+<rect x="60" y="192" width="360" height="36" fill="url(#slots)"/>
+<g fill="#d49332"><rect x="73" y="193" width="9" height="9" rx="2"/></g><rect x="337" y="205" width="9" height="9" rx="2" fill="#248060"/>
+<text x="240" y="313" fill="white" font-size="21" font-weight="650">XP-9559 · 续航 970 km</text></svg>

@@ -3,11 +3,13 @@
 Jack 的个人技术博客，使用原生 HTML、CSS 与 SVG，发布到 GitHub Pages。
 
 - 首页：https://jack1412.github.io/
+- Qwen3 在线记忆实验：https://jack1412.github.io/lifelong-learning-agent/
 - MiniMind 图解：https://jack1412.github.io/minimind/
 
 ## 文件结构
 
 - `index.html`：博客首页与文章列表。
+- `lifelong-learning-agent/`：在线记忆实验、可切换的记录示例及源码导航。
 - `minimind/index.html`：MiniMind 中文图解，含 9 幅内嵌 SVG。
 - `assets/style.css`、`assets/favicon.svg`：首页样式与站点图标。
 - `404.html`：未找到页面。

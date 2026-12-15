@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给 Qwen3 写入 1,000 条记忆，重启后还记得吗？ | Jack 的技术笔记</title>
+<meta name="author" content="Jack">
+<meta name="description" content="在 Qwen3-0.6B 中间层加入可写参数，用 1,000 条合成事实检验跨进程记忆、双事实推理和通用能力。含实验回放与 GitHub 源码。">
+<link rel="canonical" href="https://jack1412.github.io/lifelong-learning-agent/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="给 Qwen3 写入 1,000 条记忆，重启后还记得吗？">
+<meta property="og:url" content="https://jack1412.github.io/lifelong-learning-agent/">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+header,footer{max-width:1020px}
+main{max-width:874px;padding-bottom:56px}main a{color:#215f95}
+h1,h2,h3{line-height:1.4;text-wrap:balance}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.035em;margin:18px 0}h1 span{color:#2e72af}
+h2{margin:48px 0 14px;font-size:clamp(23px,3vw,29px)}h2 b{font-size:15px;color:#43749e;vertical-align:middle;margin-right:12px;letter-spacing:1px}
+p{margin:14px 0}article{padding-top:50px}.intro{font-size:19px;color:#475d70;line-height:1.85}.actions{margin:24px 0 36px}.read{color:white}
+figure{margin:26px 0}figcaption,small,.note{font-size:14px;color:#536a7d}figcaption{text-align:center;margin-top:12px}
+.play{border:1px solid #c9daea;border-radius:16px;padding:24px;background:#edf4fa}
+.picker{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+select{font:600 16px system-ui;color:#214e76;background:white;padding:9px;border:1px solid #91abc3;border-radius:7px;min-width:132px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cells div{border-radius:10px;padding:17px 20px;background:#fae8c9}.cells div+div{background:#d7ecdf}
+.cells strong{font-size:clamp(19px,3.7vw,29px);display:block;line-height:1.55}.cells small{color:#30485c}
+.down{text-align:center;font-size:14px;color:#425e75;padding:12px}
+.output{display:flex;justify-content:space-between;gap:10px;align-items:center;color:white;background:#204767;border-radius:10px;padding:17px 20px;flex-wrap:wrap}.output strong{font-size:25px}.formula{font-variant-numeric:tabular-nums;margin:14px 0 0;color:#385771;font-size:15px}
+.flow{border:1px solid #c7d8e5;border-radius:12px;background:white;padding:20px;text-align:center}.layer{background:#edf4fa;padding:10px 6px;border-radius:8px;font-weight:600}.flow .cells{margin-top:0}.flow .cells div{font-size:16px;padding:14px}.flow .cells strong{font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 8px;border-bottom:1px solid #d6e0eb;text-align:right}th{color:#395b77;background:#ecf3f9}th:first-child,td:first-child{text-align:left}td:last-child{font-weight:650}
+aside{border-left:3px solid #327ab9;background:#eff5fb;padding:14px 20px;margin:24px 0}
+code,pre{font-family:ui-monospace,monospace;font-size:.91em}pre{padding:18px;border-radius:10px;background:#182f46;color:#f4f8fb;overflow:auto;line-height:1.75}
+li{margin:7px 0}ul{padding-left:1.3em}.links{padding-top:20px;margin-top:36px;border-top:1px solid #d9e0e6}
+@media(max-width:600px){article{padding-top:32px}.intro{font-size:17px}.play,.flow{padding:13px}.cells{gap:8px}.cells div,.flow .cells div{padding:10px;font-size:14px}.cells small{font-size:12px}.cells strong{font-size:18px}.output{padding:12px;font-size:15px}.formula{font-size:14px}th,td{padding:10px 4px;font-size:13px}h2 b{display:block;margin-bottom:6px}.actions{gap:12px;font-size:14px}.actions .read{padding:10px 12px;font-size:14px}main{font-size:16px}header nav{gap:9px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳转到正文</a>
+<header><a class="brand" href="../"><span class="monogram" aria-hidden="true">J</span>Jack 的技术笔记</a>
+<nav aria-label="主导航"><a href="../#articles">文章</a><a href="https://github.com/Jack1412/lifelong-learning-agent">GitHub ↗</a></nav></header>
+<main id="main"><article>
+<div class="kicker">模型实验　/　<time datetime="2026-12-15">2026.12.15</time>　/　Jack</div>
+<h1>给 Qwen3 写入 <span>1,000 条记忆</span>，<br>重启后还记得吗？</h1>
+<p class="intro">第 2 条输入告诉模型，一辆虚构车型每百公里耗电 10 度。直到第 389 条，它才知道这辆车的电池容量是 97 度。等到 1,000 条全部写完，我关掉进程，重新加载权重，问它满电能跑多远。</p>
+<div class="actions"><a class="read" href="https://github.com/Jack1412/lifelong-learning-agent">GitHub 源码 ↗</a><a href="#results">实验结果 ↓</a><a href="#run">复现实验 ↓</a></div>
+<figure>
+<div class="play">
+<div class="picker"><label for="car"><strong>实验回放</strong> · 切换车型</label><select id="car"><option>XP-9559</option><option>XP-8825</option><option>XP-8288</option></select></div>
+<div aria-live="polite">
+<div class="cells"><div><small id="eLabel">第 2 条 · 百公里能耗</small><strong id="e">10 度</strong></div><div><small id="cLabel">第 389 条 · 电池容量</small><strong id="c">97 度</strong></div></div>
+<div class="down">↓　保存权重，结束进程，再加载　↓</div>
+<div class="output"><span id="q">XP-9559 满电理论续航多少公里？</span><strong id="a">970 km</strong></div>
+<p class="formula" id="formula">核对答案　97 ÷ 10 × 100 = 970 公里</p>
+</div></div>
+<figcaption>三个样例都取自逐题记录。页面回放已保存的输出，算式仅用于核对，浏览器不运行模型。</figcaption>
+</figure>
+<h2><b>01</b>重启后，什么还在？</h2>
+<p>我冻结了 Qwen3-0.6B 的全部原始参数，在第 14 层和第 15 层之间接入一个可写的神经网络层。每次输入一条陈述，写入器从整句的隐藏状态里预测两个向量，分别写进输入矩阵的一行和输出矩阵的一列。这个随推理变化的部分叫作 <strong>Fast Weight</strong>。</p>
+<figure>
+<div class="flow" role="img" aria-label="前十四层提取特征。写入器预测一对向量并更新快速权重，读取器用两次查询读取记忆，门控决定是否向后十四层注入残差。">
+<div class="layer">Qwen3 · 第 1–14 层</div><div class="down">↓　整句隐藏状态　↓</div>
+<div class="cells"><div><strong>写入陈述</strong>预测两个方向<br>更新一行和一列</div><div><strong>读取问题</strong>两个读头分别查找<br>门控决定是否启用</div></div>
+<div class="down">↕　共享的快速权重 · 3 MiB　↕</div>
+<div class="layer">残差注入 → 第 15–28 层 → 原始词表头</div>
+</div>
+<figcaption>写入和提问发生在不同调用里。关闭记忆分支就可以直接比较原始模型的回答。</figcaption></figure>
+<p>写入器在离线训练中学会预测参数方向，在线阶段只做前向计算。程序仍然决定何时写入，以及使用哪个空闲神经元。每条事实占一个位置，1,024 个位置写完这批数据后还剩 24 个。</p>
+<p>加载时只需要原始基座和约 11 MiB 的增量检查点。检查点包括读写网络、门控和快速权重。实验另外保存了文本日志用于复核，回答时不读取这些日志。</p>
+<h2><b>02</b>怎么知道模型真的用了两条记忆？</h2>
+<p>答出一次 970，还不能排除模型碰巧记住了车型和答案的对应关系。于是我保持问题完全相同，只在权重副本里交换不同车辆的容量向量。250 道续航题里，249 道的正确答案应该改变。模型全部跟着新容量回答正确。</p>
+<p>接着我恢复原权重，只交换能耗向量。这次有 174 个答案应该变化，模型仍然答对了全部 250 题。能耗只设了四档，因此有些车辆交换前后的数值恰好相同。</p>
+<aside><strong>这项测试能说明什么？</strong><br>两个属性都能影响答案。训练时已覆盖这四档能耗与续航运算，实验不能证明模型学会了任意除法。</aside>
+<h2 id="results"><b>03</b>写入 1,000 条以后，旧能力还在吗？</h2>
+<p>我为 250 辆虚构车型分别生成电池容量、百公里能耗、产地和颜色，打乱顺序后逐条写入。每写完一条立即提问。写完后结束 Python 进程，再加载模型和检查点，用同一批问题和改写问法重新测试。</p>
+<table><thead><tr><th scope="col">测试</th><th scope="col">关闭记忆</th><th scope="col">启用记忆</th></tr></thead><tbody>
+<tr><td>重启后直接问答</td><td>0 / 1,000</td><td>1,000 / 1,000</td></tr>
+<tr><td>换一种问法</td><td>0 / 1,000</td><td>1,000 / 1,000</td></tr>
+<tr><td>双事实续航题</td><td>0 / 250</td><td>250 / 250</td></tr>
+<tr><td>问题里更新容量</td><td>250 / 250</td><td>250 / 250</td></tr>
+<tr><td>MMLU 测试集</td><td>4,009 / 14,042</td><td>4,009 / 14,042</td></tr>
+<tr><td>C-Eval 验证集</td><td>475 / 1,346</td><td>475 / 1,346</td></tr>
+</tbody></table>
+<p>两套选择题共 15,388 道，门控都没有启用记忆。逐题比较首个输出位置的全词表分数，最大绝对差为 0。另测的 120 道中英文自由生成题，输出也逐字相同。</p>
+<p>这些结果支持一个有限的结论：在测过的输入上，没有观察到通用能力退化。若新问题恰好与已有记忆相似，门控仍有可能误判。基座在选择题上的绝对得分也不高，这里关注的是同一评测口径下的变化。</p>
+<h2><b>04</b>一个差点被满分掩盖的问题</h2>
+<p>开发过程中，有一版模型在问题带着“只输出答案，不带单位”时答对了全部 1,000 题。去掉这几个字，严格匹配却降到了 0。读头找到了正确的记忆，后面的解码器仍会生成其他内容。</p>
+<p>加入不同问句风格后，仍有两道题答错。例如 XP-9559 的容量是 97，模型却沿用了编号开头的 95。我用不重叠的五位编号制造前缀相似的训练样本，再校准中层残差。最终版本在无尾缀问句上也答对了 1,000 题。</p>
+<p>我还用另一批车型从空白权重单独写入 1,000 条。重启后事实题和 250 道续航题全部答对。两批数据都曾用于开发诊断，训练和测试实体分开，属性类型与答案词表有覆盖。这是受控领域的验证，不能外推到任意文本或无限容量的持续学习。</p>
+<h2 id="run"><b>05</b>动手复现</h2>
+<p>按照 <a href="https://github.com/Jack1412/lifelong-learning-agent#快速开始">README</a> 配置环境并解压 <a href="https://github.com/Jack1412/lifelong-learning-agent/releases/tag/v1.0.0">v1.0.0 的实验文件</a>。可先在 CPU 上核验记录。要重新推理，还需支持 BF16 的 CUDA 环境和 Qwen3-0.6B 基座。</p>
+<pre><code>bash run_four.sh verify
+
+bash run_four.sh chat &lt;&lt;'EOF'
+{"ask":"XP-9559满电理论续航多少公里？"}
+EOF</code></pre>
+<div class="links"><strong>沿着源码继续读</strong><ul>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L383-L394">一条陈述如何写入权重</a></li>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L418-L450">双头读取、门控和中层注入</a></li>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/docs/experiment.md">训练细节、实验限制与验证记录</a></li></ul></div>
+<p class="note">Jack · 代码版本 v1.0.0 · 本文使用 AI 辅助编写与制图。车型及参数均为合成数据，不代表实际产品。</p>
+</article></main>
+<footer><a href="../#articles">← 返回全部文章</a><a href="https://github.com/Jack1412/lifelong-learning-agent">GitHub 项目 ↗</a></footer>
+<script>
+const examples={"XP-9559":[2,10,389,97,970],"XP-8825":[779,50,655,74,148],"XP-8288":[29,50,496,87,174]};
+const byId=id=>document.getElementById(id);
+function replay(){
+  const name=byId('car').value;
+  const [i,e,j,c,a]=examples[name];
+  byId('eLabel').textContent='第 '+i+' 条 · 百公里能耗';
+  byId('cLabel').textContent='第 '+j+' 条 · 电池容量';
+  byId('e').textContent=e+' 度';
+  byId('c').textContent=c+' 度';
+  byId('q').textContent=name+' 满电理论续航多少公里？';
+  byId('a').textContent=a+' km';
+  byId('formula').textContent='核对答案　'+c+' ÷ '+e+' × 100 = '+a+' 公里';
+}
+byId('car').addEventListener('change', replay);
+replay();
+</script>
+</body>
+</html>
