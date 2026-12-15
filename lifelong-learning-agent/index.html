@@ -12,111 +12,234 @@
 <meta property="og:url" content="https://jack1412.github.io/lifelong-learning-agent/">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/style.css">
-<style>
-header,footer{max-width:1020px}
-main{max-width:874px;padding-bottom:56px}main a{color:#215f95}
-h1,h2,h3{line-height:1.4;text-wrap:balance}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.035em;margin:18px 0}h1 span{color:#2e72af}
-h2{margin:48px 0 14px;font-size:clamp(23px,3vw,29px)}h2 b{font-size:15px;color:#43749e;vertical-align:middle;margin-right:12px;letter-spacing:1px}
-p{margin:14px 0}article{padding-top:50px}.intro{font-size:19px;color:#475d70;line-height:1.85}.actions{margin:24px 0 36px}.read{color:white}
-figure{margin:26px 0}figcaption,small,.note{font-size:14px;color:#536a7d}figcaption{text-align:center;margin-top:12px}
-.play{border:1px solid #c9daea;border-radius:16px;padding:24px;background:#edf4fa}
-.picker{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-select{font:600 16px system-ui;color:#214e76;background:white;padding:9px;border:1px solid #91abc3;border-radius:7px;min-width:132px}
-.cells{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cells div{border-radius:10px;padding:17px 20px;background:#fae8c9}.cells div+div{background:#d7ecdf}
-.cells strong{font-size:clamp(19px,3.7vw,29px);display:block;line-height:1.55}.cells small{color:#30485c}
-.down{text-align:center;font-size:14px;color:#425e75;padding:12px}
-.output{display:flex;justify-content:space-between;gap:10px;align-items:center;color:white;background:#204767;border-radius:10px;padding:17px 20px;flex-wrap:wrap}.output strong{font-size:25px}.formula{font-variant-numeric:tabular-nums;margin:14px 0 0;color:#385771;font-size:15px}
-.flow{border:1px solid #c7d8e5;border-radius:12px;background:white;padding:20px;text-align:center}.layer{background:#edf4fa;padding:10px 6px;border-radius:8px;font-weight:600}.flow .cells{margin-top:0}.flow .cells div{font-size:16px;padding:14px}.flow .cells strong{font-size:17px}
-table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
-th,td{padding:12px 8px;border-bottom:1px solid #d6e0eb;text-align:right}th{color:#395b77;background:#ecf3f9}th:first-child,td:first-child{text-align:left}td:last-child{font-weight:650}
-aside{border-left:3px solid #327ab9;background:#eff5fb;padding:14px 20px;margin:24px 0}
-code,pre{font-family:ui-monospace,monospace;font-size:.91em}pre{padding:18px;border-radius:10px;background:#182f46;color:#f4f8fb;overflow:auto;line-height:1.75}
-li{margin:7px 0}ul{padding-left:1.3em}.links{padding-top:20px;margin-top:36px;border-top:1px solid #d9e0e6}
-@media(max-width:600px){article{padding-top:32px}.intro{font-size:17px}.play,.flow{padding:13px}.cells{gap:8px}.cells div,.flow .cells div{padding:10px;font-size:14px}.cells small{font-size:12px}.cells strong{font-size:18px}.output{padding:12px;font-size:15px}.formula{font-size:14px}th,td{padding:10px 4px;font-size:13px}h2 b{display:block;margin-bottom:6px}.actions{gap:12px;font-size:14px}.actions .read{padding:10px 12px;font-size:14px}main{font-size:16px}header nav{gap:9px}}
-</style>
+<link rel="stylesheet" href="article.css">
+<script defer src="replay.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳转到正文</a>
 <header><a class="brand" href="../"><span class="monogram" aria-hidden="true">J</span>Jack 的技术笔记</a>
-<nav aria-label="主导航"><a href="../#articles">文章</a><a href="https://github.com/Jack1412/lifelong-learning-agent">GitHub ↗</a></nav></header>
-<main id="main"><article>
+<nav aria-label="主导航"><a href="../#articles">全部文章</a><a href="https://github.com/Jack1412/lifelong-learning-agent">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="opener">
+<div>
 <div class="kicker">模型实验　/　<time datetime="2026-12-15">2026.12.15</time>　/　Jack</div>
-<h1>给 Qwen3 写入 <span>1,000 条记忆</span>，<br>重启后还记得吗？</h1>
-<p class="intro">第 2 条输入告诉模型，一辆虚构车型每百公里耗电 10 度。直到第 389 条，它才知道这辆车的电池容量是 97 度。等到 1,000 条全部写完，我关掉进程，重新加载权重，问它满电能跑多远。</p>
-<div class="actions"><a class="read" href="https://github.com/Jack1412/lifelong-learning-agent">GitHub 源码 ↗</a><a href="#results">实验结果 ↓</a><a href="#run">复现实验 ↓</a></div>
-<figure>
-<div class="play">
-<div class="picker"><label for="car"><strong>实验回放</strong> · 切换车型</label><select id="car"><option>XP-9559</option><option>XP-8825</option><option>XP-8288</option></select></div>
-<div aria-live="polite">
-<div class="cells"><div><small id="eLabel">第 2 条 · 百公里能耗</small><strong id="e">10 度</strong></div><div><small id="cLabel">第 389 条 · 电池容量</small><strong id="c">97 度</strong></div></div>
-<div class="down">↓　保存权重，结束进程，再加载　↓</div>
-<div class="output"><span id="q">XP-9559 满电理论续航多少公里？</span><strong id="a">970 km</strong></div>
-<p class="formula" id="formula">核对答案　97 ÷ 10 × 100 = 970 公里</p>
-</div></div>
-<figcaption>三个样例都取自逐题记录。页面回放已保存的输出，算式仅用于核对，浏览器不运行模型。</figcaption>
-</figure>
-<h2><b>01</b>重启后，什么还在？</h2>
-<p>我冻结了 Qwen3-0.6B 的全部原始参数，在第 14 层和第 15 层之间接入一个可写的神经网络层。每次输入一条陈述，写入器从整句的隐藏状态里预测两个向量，分别写进输入矩阵的一行和输出矩阵的一列。这个随推理变化的部分叫作 <strong>Fast Weight</strong>。</p>
-<figure>
-<div class="flow" role="img" aria-label="前十四层提取特征。写入器预测一对向量并更新快速权重，读取器用两次查询读取记忆，门控决定是否向后十四层注入残差。">
-<div class="layer">Qwen3 · 第 1–14 层</div><div class="down">↓　整句隐藏状态　↓</div>
-<div class="cells"><div><strong>写入陈述</strong>预测两个方向<br>更新一行和一列</div><div><strong>读取问题</strong>两个读头分别查找<br>门控决定是否启用</div></div>
-<div class="down">↕　共享的快速权重 · 3 MiB　↕</div>
-<div class="layer">残差注入 → 第 15–28 层 → 原始词表头</div>
+<h1>给 Qwen3 写入<br><em>1,000 条记忆</em>，<br>重启后还记得吗？</h1>
+<p class="intro">我把 250 辆虚构车型的参数打乱，逐条写进 Qwen3-0.6B 的附加权重。关掉进程，再用空白对话提问，模型答对了全部 1,000 道事实题。更有意思的是，它还能把相隔 387 次写入的两条事实用在同一个答案里。</p>
+<div class="actions"><a class="read" href="https://github.com/Jack1412/lifelong-learning-agent">GitHub 源码 ↗</a><a href="#case">看运行案例 ↓</a></div>
 </div>
-<figcaption>写入和提问发生在不同调用里。关闭记忆分支就可以直接比较原始模型的回答。</figcaption></figure>
-<p>写入器在离线训练中学会预测参数方向，在线阶段只做前向计算。程序仍然决定何时写入，以及使用哪个空闲神经元。每条事实占一个位置，1,024 个位置写完这批数据后还剩 24 个。</p>
-<p>加载时只需要原始基座和约 11 MiB 的增量检查点。检查点包括读写网络、门控和快速权重。实验另外保存了文本日志用于复核，回答时不读取这些日志。</p>
-<h2><b>02</b>怎么知道模型真的用了两条记忆？</h2>
-<p>答出一次 970，还不能排除模型碰巧记住了车型和答案的对应关系。于是我保持问题完全相同，只在权重副本里交换不同车辆的容量向量。250 道续航题里，249 道的正确答案应该改变。模型全部跟着新容量回答正确。</p>
-<p>接着我恢复原权重，只交换能耗向量。这次有 174 个答案应该变化，模型仍然答对了全部 250 题。能耗只设了四档，因此有些车辆交换前后的数值恰好相同。</p>
-<aside><strong>这项测试能说明什么？</strong><br>两个属性都能影响答案。训练时已覆盖这四档能耗与续航运算，实验不能证明模型学会了任意除法。</aside>
-<h2 id="results"><b>03</b>写入 1,000 条以后，旧能力还在吗？</h2>
-<p>我为 250 辆虚构车型分别生成电池容量、百公里能耗、产地和颜色，打乱顺序后逐条写入。每写完一条立即提问。写完后结束 Python 进程，再加载模型和检查点，用同一批问题和改写问法重新测试。</p>
-<table><thead><tr><th scope="col">测试</th><th scope="col">关闭记忆</th><th scope="col">启用记忆</th></tr></thead><tbody>
+<figure class="leadart">
+<svg viewBox="0 0 400 460" role="img" aria-labelledby="plotTitle plotDesc">
+<title id="plotTitle">XP-9559 的两次记忆读取</title><desc id="plotDesc">第 2 条能耗为每百公里 10 度，第 389 条容量为 97 度。橙色和绿色方块标出它们在 1024 个写入位置中的坐标。</desc>
+<defs>
+<pattern id="tiles" width="11" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8.3" height="8.3" rx="1.6" fill="#b4c9dc"/></pattern>
+<pattern id="empty" width="11" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8.3" height="8.3" rx="1.6" fill="#fff" stroke="#b4c9dc"/></pattern>
+</defs>
+<g font-size="14" font-weight="600" fill="#284967"><text x="22" y="30">XP-9559</text><text x="374" y="30" text-anchor="end">1,000 / 1,024</text></g>
+<g transform="translate(22 48)">
+<rect width="352" height="341" fill="url(#tiles)"/><rect y="341" width="88" height="11" fill="url(#tiles)"/><rect x="88" y="341" width="264" height="11" fill="url(#empty)"/>
+<rect x="12" y="1" width="8.3" height="8.3" rx="2" fill="#b46113"/><rect x="45" y="133" width="8.3" height="8.3" rx="2" fill="#127965"/>
+<g stroke-width="1.8" fill="none"><circle cx="16" cy="5" r="8" stroke="#b46113"/><circle cx="49" cy="137" r="8" stroke="#127965"/><path d="M25 5H94" stroke="#b46113"/><path d="M58 137H94" stroke="#127965"/></g>
+<rect x="94" y="-10" width="221" height="30" rx="6" fill="#ffedcd"/><rect x="94" y="122" width="221" height="30" rx="6" fill="#cff2e6"/>
+<g font-size="15" font-weight="650"><text x="105" y="10" fill="#844506">#002　能耗 10 度 / 百公里</text><text x="105" y="143" fill="#125e51">#389　电池容量 97 度</text></g></g>
+<text x="198" y="437" text-anchor="middle" font-size="18" fill="#244967" font-weight="650">重启后读出　→　970 km</text>
+</svg>
+<figcaption>每格对应一个写入位置，空心格尚未使用。</figcaption>
+</figure>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="本文目录">
+<strong>本文目录</strong>
+<a href="#architecture"><i>01</i> 架构设计</a>
+<a href="#learning"><i>02</i> 如何学习更新方向</a>
+<a href="#case"><i>03</i> 实际运行案例</a>
+<a href="#results"><i>04</i> 实验结果</a>
+<a href="#limits"><i>05</i> 失败案例与边界</a>
+<a href="#run"><i>06</i> 在本地复现</a>
+</nav>
+<article>
+<section id="architecture">
+<h2><b>01</b>架构设计：一条事实写到哪里？</h2>
+<p>先看一条实际输入。第 389 次写入时，程序只交给写入器一句话：“XP-9559 的电池容量是 97 千瓦时。”它没有附上问题，也没有给出将来的续航答案。</p>
+<p>我冻结了 Qwen3 的 28 层 Transformer，在第 14 层之后接入一个可写的神经网络层，称为 <strong>Fast Weight</strong>。写入和提问共用前 14 层，接下来的计算路径不同。写入完成就可以处理下一条请求；提问时，模型还要经过后 14 层才能生成答案。</p>
+<figure class="diagram">
+<div class="pair">
+<div class="lane write"><small>WRITE　/　写入陈述</small><strong>“容量为 97 度”</strong></div>
+<div class="lane readlane"><small>READ　/　提出问题</small><strong>“满电能跑多远？”</strong></div>
+</div>
+<div class="pair arrows" aria-hidden="true"><span>↓</span><span>↓</span></div>
+<div class="layer">Qwen3　·　第 1–14 层 <small>参数冻结</small></div>
+<div class="pair arrows" aria-hidden="true"><span>↓</span><span>↓</span></div>
+<div class="pair">
+<div class="lane write"><strong>写入器 Writer</strong>预测键 k 和值 v<div class="down">↓</div><strong>更新 U 的一行<br>和 D 的一列</strong></div>
+<div class="lane readlane"><strong>读取器 Reader</strong>分别匹配两条事实<div class="down">↓</div><strong>组合读出结果<br>门控决定是否注入</strong></div>
+</div>
+<div class="pair arrows" aria-hidden="true"><span>↓ 写</span><span>↑ 读</span></div>
+<div class="bank">共享快速权重　U + D <small>3 MiB · 1,024 个位置</small></div>
+<div class="down">提问时，将选中的残差加到第 14 层输出 ↓</div>
+<div class="layer">第 15–28 层 → 原始词表头 → <strong>970</strong></div>
+<figcaption>图 1　左右两条路径发生在不同调用中。门控关闭时，附加层对隐藏状态的增量为零。</figcaption>
+</figure>
+<h3>写入时，只有一行和一列改变</h3>
+<p>可以把键 <var>k</var> 理解成“什么问题应该找到这条事实”，把值 <var>v</var> 理解成“找到以后读出什么”。它们都是网络生成的向量。第 389 条记录会占用第 389 个位置，Python 数组下标为 388。</p>
+<figure class="matrix">
+<svg viewBox="0 0 620 250" role="img" aria-label="输入矩阵 U 的第 i 行写入 512 维键，输出矩阵 D 的第 i 列写入 256 维值，其他位置不变">
+<defs><pattern id="grid" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="17" height="11" rx="2" fill="#d7e3ee"/></pattern></defs>
+<g text-anchor="middle" font-size="19" font-weight="650" fill="#234362"><text x="154" y="28">U · 1,024 × 512</text><text x="466" y="28">D · 256 × 1,024</text></g>
+<g transform="translate(75 49)"><rect width="160" height="154" fill="url(#grid)"/><rect y="56" width="157" height="11" rx="2" fill="#d78125"/></g>
+<g transform="translate(337 77)"><rect width="260" height="98" fill="url(#grid)"/><rect x="100" width="17" height="95" rx="2" fill="#238574"/></g>
+<g font-size="17" font-weight="650"><text x="62" y="117" text-anchor="end" fill="#9f5913">第 i 行</text><text x="446" y="65" text-anchor="middle" fill="#116b5d">第 i 列</text></g>
+<g font-size="19" text-anchor="middle" fill="#203f59"><text x="154" y="235">k · 512 维</text><text x="466" y="235">v · 256 维</text></g>
+</svg>
+<figcaption>图 2　示意图省略了大部分元素。两处彩色区域合计 768 个 FP32 参数，每次写入 3 KiB。</figcaption>
+</figure>
+<pre><code># i 是下一个空闲位置，k 和 v 来自写入器
+self.up.weight[i].copy_(k[0])
+self.down.weight[:, i].copy_(v[0])
+self.count += 1</code></pre>
+<p>从参数空间看，设 <var>eᵢ</var> 是只在第 <var>i</var> 个位置取 1 的单位向量。空闲位置初始为零，所以这两次复制也可以写成两个秩一更新：</p>
+<div class="equation"><span>ΔU = eᵢ kᵀ</span><span>ΔD = v eᵢᵀ</span></div>
+<p><var>eᵢ</var> 决定改动哪一行、哪一列，<var>k</var> 和 <var>v</var> 决定具体改动的方向和大小。前者由程序分配，后两者由网络预测。</p>
+<p>这几行代码解释了旧参数为什么能保持不变。它们也留下了另一个问题：即使第 2 行一位都没改，第 389 行也可能和同一个问题更相似。<strong>防止覆盖靠位置分配，减少误读靠训练。</strong></p>
+<h3>读取时，两个头能找不同的事实</h3>
+<p>对于续航问题，第一个读头学习找容量，第二个读头学习找百公里能耗。每个读头先算问题和所有已写键的相似度，再按相似度给值向量分配权重。以一个读头为例，省略后续投影，计算如下。</p>
+<div class="equation"><span>α = softmax(80 · Uq / 1.49)</span><span>z = Dα</span></div>
+<p><var>q</var> 是问题向量，<var>α</var> 是各条记忆的权重，<var>z</var> 是加权读出的内容。任务分类器控制单头和双头结果的混合比例。只有相关性得分通过、匹配分数达到 0.97 时，记忆分支才会生效。需要两条事实时，两个头都要过线。</p>
+<p>共享解码器预测短答案各位置的类别，再从学到的向量表中选出对应的残差，加入第 14 层输出。后 14 层和原始词表头负责生成最终文本。这个设计给短答案提供了很强的监督，解读推理结果时要把它考虑进去。</p>
+</section>
+<section id="learning">
+<h2><b>02</b>模型如何学习更新方向？</h2>
+<p>假设把新事实写进去后，模型误把 XP-9559 的容量读成了另一辆车的容量。怎样让下一次写入更可靠？我的做法是离线模拟很多次“写进去、再提问”，用答错产生的损失调整写入器和读取器。</p>
+<h3>一个训练回合里发生了什么</h3>
+<ol class="steps">
+<li><strong>随机抽取 48 辆车。</strong>训练池里有 2,048 辆虚构车型。每辆车有容量、能耗、产地和车身颜色四条事实。一轮共有 192 条陈述。</li>
+<li><strong>把 192 条事实放在一起竞争。</strong>写入器为每条陈述产生键和值。训练时将向量堆叠成临时矩阵，保留从读出结果回到写入器的梯度路径。</li>
+<li><strong>问 240 个问题。</strong>每辆车对应四道直接题和一道续航题。训练标签告诉两个读头该匹配哪条事实。另有 48 个干扰问题，例如车价和质保期，用来训练门控。</li>
+<li><strong>根据本轮错误更新共享网络。</strong>优化器 AdamW 调整写入、读取和门控网络。下一轮重新抽样、重新构造临时矩阵。这个过程共运行 3,000 轮。</li>
+</ol>
+<h3>为什么错误会改变下一次写入？</h3>
+<p>以查找容量为例，每条记忆有一个匹配分数 <var>sᵢ</var>。训练把这些分数变成概率 <var>pᵢ</var>。如果正确位置是 <var>j</var>，匹配损失中的交叉熵项就是 <code>−log pⱼ</code>。对送入 softmax 的分数求导，得到：</p>
+<div class="equation"><span>正确位置　pⱼ − 1</span><span>其他位置　pᵢ</span></div>
+<p>举一个教学例子。正确位置只拿到 0.20，另一辆车误拿了 0.65。两处梯度分别为 −0.80 和 +0.65。梯度下降会推动正确分数上升、错误分数下降。分数来自查询和键的点积，梯度便能沿着这条路径传回生成键的网络。下一次碰到新车型，更新过的写入器就会预测不同的方向。</p>
+<p>单靠匹配还不够。读头即使找对位置，值向量也可能没保留正确的数值。下面是<a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L230-L265">训练代码</a>用到的完整损失分组。</p>
+<div class="equation loss">L = L<sub>对齐</sub> + L<sub>门控</sub> + L<sub>值</sub> + 2L<sub>全部问答</sub> + 2L<sub>续航</sub></div>
+<dl class="terms">
+<dt>对齐</dt><dd>拉近问题和正确事实的方向，同时让同一辆车在不同属性描述中的实体表示保持一致。</dd>
+<dt>门控</dt><dd>区分哪些问题需要记忆，并识别四类属性问题和续航问题。</dd>
+<dt>值与答案</dt><dd>从值向量恢复属性类别，再检查完整读出后的答案序列。续航题已经计入全部问答，还会额外计分。</dd>
+</dl>
+<h3>从“读对了”到“说对了”</h3>
+<p>早期版本曾准确读出“无锡”，最后却生成了“美国”。为了解决这类问题，我单独训练了共享残差向量表。训练时把目标 token 对应的向量加到中层状态，再让冻结的后 14 层计算完整词表上的预测误差。梯度穿过这些层，只修改残差向量表。之后再均衡低频答案、混合问法并加入数字前缀干扰样本。</p>
+<aside><strong>部署时还需要梯度吗？</strong><p>不需要。离线训练确定“遇到这句话，应该写什么向量”。线上 <code>write</code> 只执行一次前向计算和两次参数复制。决定要不要写、写在哪个空位，以及容量上限，仍由程序控制。</p></aside>
+</section>
+<section id="case">
+<h2><b>03</b>实际运行案例：从空白记忆到重启</h2>
+<h3>案例一　用两次写入回答一个新问题</h3>
+<p>下面是一次独立的命令行实测。先加载没有事实的 <code>empty.pt</code>。写入容量后马上提问，接着写入百公里能耗，再要求模型给出从未直接写入的续航数字。每一行都是独立请求。</p>
+<div class="terminal"><div>进程 A　·　从空白检查点启动</div>
+<pre><code><span>$</span> bash run_four.sh chat --checkpoint runs/four/release/empty.pt</code></pre>
+<dl>
+<dt><b>写入</b>XP-9788 的电池容量是 86 千瓦时。</dt><dd>已写入 1 条</dd>
+<dt><b>提问</b>XP-9788 的电池容量是多少？</dt><dd>86</dd>
+<dt><b>写入</b>XP-9788 的百公里耗电量是 20 度。</dt><dd>已写入 2 条</dd>
+<dt><b>提问</b>XP-9788 满电理论续航多少公里？</dt><dd>430</dd>
+</dl>
+<div>保存检查点，结束进程 A，再启动进程 B</div>
+<dl><dt><b>提问</b>XP-9788 满电理论续航多少公里？</dt><dd>430</dd></dl>
+</div>
+<p>进程 B 没有收到“86”和“20”这两句话。核算一下，86 ÷ 20 × 100 = 430 公里。<a href="#run">文末有完整可运行命令</a>。</p>
+<h3>案例二　保持问题不变，只交换权重</h3>
+<p>回到 1,000 条主实验。第 2 条和第 389 条分别记录了 XP-9559 的能耗和容量。读取时两个头最匹配的位置恰好是第 389 条和第 2 条。如果把其中一个位置的值换成另一辆车的值，答案会跟着变吗？</p>
+<figure id="replay">
+<div class="play">
+<div class="picker"><label for="car">选择实测车型</label><select id="car"><option>XP-9559</option><option>XP-8825</option><option>XP-8288</option></select></div>
+<div id="switches" role="group" aria-label="选择权重实验"><button data-mode="normal" aria-pressed="true">原始记忆</button><button data-mode="capacity" aria-pressed="false">换容量</button><button data-mode="energy" aria-pressed="false">换能耗</button><button data-mode="off" aria-pressed="false">关闭记忆</button></div>
+<div aria-live="polite">
+<div class="pair" id="slots"><div class="lane write"><small id="eLabel">第 2 条 · 百公里能耗</small><strong id="e">10 度</strong></div><div class="lane readlane"><small id="cLabel">第 389 条 · 电池容量</small><strong id="c">97 度</strong></div></div>
+<div class="output"><span id="q">XP-9559 满电理论续航多少公里？</span><strong id="a">970 km</strong></div>
+<p id="formula">核对答案　97 ÷ 10 × 100 = 970 公里</p>
+</div></div>
+<figcaption>图 3　切换车型和权重条件，查看 12 条真实记录。页面只回放日志，不在浏览器运行模型。问题均附有“只输出答案，不带单位”的指令。</figcaption></figure>
+<p>以 XP-9559 为例，关闭记忆时，基座输出了车型编号里的 <strong>9559</strong>。打开记忆后得到 <strong>970</strong>。单独把容量换成 77 度，回答变成 <strong>770</strong>；恢复容量、把百公里能耗换成 50 度，回答变成 <strong>194</strong>。实验直接交换输出矩阵里的列，问题和读头匹配的位置都没变。</p>
+<h3>案例三　新消息与记忆冲突时</h3>
+<p>我又问：“新消息：XP-9559 电池容量已更新为 166 度。当前电池容量是多少？”尽管模型找到了原先的 97 度，门控没有启用记忆，模型回答 <strong>166</strong>。这次调用只影响当前答案。它没有把持久化权重里的 97 改成 166。</p>
+</section>
+<section id="results">
+<h2><b>04</b>实验结果：记住了多少，又改变了什么？</h2>
+<p>训练使用 2,048 辆车，主实验另取 250 辆编号未出现过的车。每辆包含容量、能耗、产地与车身颜色四条事实。将 1,000 条陈述打乱，逐条写入，每写一条就用普通问句和指定简答格式各问一次。全部写完后，退出 Python，在新进程里加载原始基座和增量检查点。</p>
+<h3>记忆与组合推理</h3>
+<table><caption>表 1　主批次实测，数字为正确数 / 题数</caption><thead><tr><th>测试</th><th>关闭记忆</th><th>启用记忆</th></tr></thead><tbody>
+<tr><td>写完立即问（普通问句）</td><td>未测</td><td>1,000 / 1,000</td></tr>
 <tr><td>重启后直接问答</td><td>0 / 1,000</td><td>1,000 / 1,000</td></tr>
-<tr><td>换一种问法</td><td>0 / 1,000</td><td>1,000 / 1,000</td></tr>
-<tr><td>双事实续航题</td><td>0 / 250</td><td>250 / 250</td></tr>
-<tr><td>问题里更新容量</td><td>250 / 250</td><td>250 / 250</td></tr>
-<tr><td>MMLU 测试集</td><td>4,009 / 14,042</td><td>4,009 / 14,042</td></tr>
-<tr><td>C-Eval 验证集</td><td>475 / 1,346</td><td>475 / 1,346</td></tr>
+<tr><td>四类属性分别改写</td><td>0 / 1,000</td><td>1,000 / 1,000</td></tr>
+<tr><td>容量与能耗推续航</td><td>0 / 250</td><td>250 / 250</td></tr>
+<tr><td>改写续航问题</td><td>1 / 250</td><td>250 / 250</td></tr>
+<tr><td>当前问题更新容量</td><td>250 / 250</td><td>250 / 250</td></tr>
+<tr><td>同车的质保问题</td><td>250 / 250</td><td>250 / 250</td></tr>
 </tbody></table>
-<p>两套选择题共 15,388 道，门控都没有启用记忆。逐题比较首个输出位置的全词表分数，最大绝对差为 0。另测的 120 道中英文自由生成题，输出也逐字相同。</p>
-<p>这些结果支持一个有限的结论：在测过的输入上，没有观察到通用能力退化。若新问题恰好与已有记忆相似，门控仍有可能误判。基座在选择题上的绝对得分也不高，这里关注的是同一评测口径下的变化。</p>
-<h2><b>04</b>一个差点被满分掩盖的问题</h2>
-<p>开发过程中，有一版模型在问题带着“只输出答案，不带单位”时答对了全部 1,000 题。去掉这几个字，严格匹配却降到了 0。读头找到了正确的记忆，后面的解码器仍会生成其他内容。</p>
-<p>加入不同问句风格后，仍有两道题答错。例如 XP-9559 的容量是 97，模型却沿用了编号开头的 95。我用不重叠的五位编号制造前缀相似的训练样本，再校准中层残差。最终版本在无尾缀问句上也答对了 1,000 题。</p>
-<p>我还用另一批车型从空白权重单独写入 1,000 条。重启后事实题和 250 道续航题全部答对。两批数据都曾用于开发诊断，训练和测试实体分开，属性类型与答案词表有覆盖。这是受控领域的验证，不能外推到任意文本或无限容量的持续学习。</p>
-<h2 id="run"><b>05</b>动手复现</h2>
-<p>按照 <a href="https://github.com/Jack1412/lifelong-learning-agent#快速开始">README</a> 配置环境并解压 <a href="https://github.com/Jack1412/lifelong-learning-agent/releases/tag/v1.0.0">v1.0.0 的实验文件</a>。可先在 CPU 上核验记录。要重新推理，还需支持 BF16 的 CUDA 环境和 Qwen3-0.6B 基座。</p>
-<pre><code>bash run_four.sh verify
-
-bash run_four.sh chat &lt;&lt;'EOF'
-{"ask":"XP-9559满电理论续航多少公里？"}
+<p class="note">按去除首尾空白后的完整字符串计分。关闭记忆时，即便回答包含正确数字，只要多出其他内容也不计分。另一次不附加简答要求的重启测试中，启用记忆的直接题也答对了 1,000 道。</p>
+<p>从空白权重重新开始，换一批没有重叠的 250 辆车，混合三种陈述模板，重启后直接题为 1,000/1,000，续航题为 250/250。两次实验各用一份检查点，每份存储 1,000 条事实。</p>
+<h3>交换权重后，模型是否真的用了两个属性？</h3>
+<table><caption>表 2　保持问题不变，在副本上替换值向量</caption><thead><tr><th>操作</th><th>正确答案应改变</th><th>按新答案计分</th></tr></thead><tbody>
+<tr><td>同属性内置换</td><td>893 题</td><td>1,000 / 1,000</td></tr>
+<tr><td>只换容量</td><td>249 题</td><td>250 / 250</td></tr>
+<tr><td>只换能耗</td><td>174 题</td><td>250 / 250</td></tr>
+</tbody></table>
+<p>有些车的属性值相同，交换后正确答案自然不变。两组单独交换的结果表明，容量和能耗都影响续航回答。训练时已经覆盖每百公里 10、20、25、50 度这四档能耗，实验还不能证明模型掌握了任意除法。</p>
+<h3>旧知识和通用能力</h3>
+<p>我保存了第 1、10、100、500、1,000 条写入后的检查点。对照最终权重，早期已写的每一行和每一列都逐位相同。再看另一个问题：新增的记忆会不会在无关任务上被误用？</p>
+<table><caption>表 3　同一基座、同一批问题的配对测试</caption><thead><tr><th>测试集</th><th>关闭记忆</th><th>启用记忆</th></tr></thead><tbody>
+<tr><td>MMLU · 57 科</td><td>4,009 / 14,042</td><td>4,009 / 14,042</td></tr>
+<tr><td>C-Eval · 52 科</td><td>475 / 1,346</td><td>475 / 1,346</td></tr>
+<tr><td>中英文自由生成</td><td>120 条原文</td><td>0 条变化</td></tr>
+<tr><td>未知车型或属性</td><td>500 条原文</td><td>0 条变化</td></tr>
+</tbody></table>
+<p>15,388 道选择题都没有触发记忆注入。两次前向计算在首个输出位置的全词表 logits 最大绝对差为 0。自由生成题覆盖代码、翻译、数学和写作等任务，最多生成 64 个 token，120 条输出逐字相同。</p>
+<p>这说明门控在测过的通用题上保留了基座行为。选择题按首个位置的 A/B/C/D 分数选答案，绝对成绩仍有限。这些分数适合比较开关记忆前后的差异，不适合与其他评测设置的榜单直接比较。</p>
+<h3>写一条要多久？</h3>
+<div class="metrics"><div><strong>9.12 <small>ms</small></strong>单条写入中位数</div><div><strong>20.04 <small>ms</small></strong>第 95 百分位</div><div><strong>3 <small>MiB</small></strong>快速权重矩阵</div></div>
+<p>在一张 NVIDIA L20 上，计时包括分词、前 14 层前向、预测向量和更新参数，并等待 GPU 同步。首次写入耗时 425.49 毫秒。写入延迟没有计入后续问答或保存文件；整轮写入与每步两种问法的生成共用 72.37 秒，未计模型加载。实际运行期间有部分并行评测。</p>
+</section>
+<section id="limits">
+<h2><b>05</b>失败案例：一句提示词掩盖了什么？</h2>
+<p>有一版模型在问题末尾加上“只输出答案，不带单位”时，直接题全部答对。去掉这几个字，严格匹配立刻降到 0。我检查读头的位置，发现它在不少失败样例中已经找对了事实。真正的困难出现在后续生成阶段。</p>
+<figure class="evolution">
+<div><span>只训练固定简答格式</span><meter min="0" max="1000" value="0">0</meter><b>0</b></div>
+<div><span>加入多种提问风格</span><meter min="0" max="1000" value="998">998</meter><b>998</b></div>
+<div><span>再加数字前缀干扰训练</span><meter min="0" max="1000" value="1000">1000</meter><b>1,000</b></div>
+<figcaption>图 4　同一批 1,000 道普通直接题，不加简答指令时的正确数。</figcaption></figure>
+<p>多风格训练后还剩两道错误。XP-9559 的容量是 97，模型却输出 95；XP-8288 的容量是 87，模型输出 82。两次都复制了车型编号的前两位。单纯放大注入幅度反而使错误增加。我改用独立的五位编号，专门构造编号和答案开头相同、后续数字不同的训练样例，重新校准共享残差，最终修复了这类错误。</p>
+<aside><strong>如何理解这次满分？</strong><p>两批车型均参与过开发诊断。实体与训练集分开，但属性、词表、短答案形式和运算类型都受限。这个实验验证了给定任务中的持久读写。开放域文本、新类型的运算和长期冲突消解仍待测试。</p></aside>
+<p>当前快速层只有 1,024 个位置，写满本批数据只剩 24 个。没有自动去重、可靠的同键覆盖或槽位回收。模型学会了预测写入内容，调用方仍要判断哪些陈述值得保存。</p>
+</section>
+<section id="run">
+<h2><b>06</b>在本地复现</h2>
+<p>先按 <a href="https://github.com/Jack1412/lifelong-learning-agent#快速开始">README 快速开始</a>安装依赖，下载并校验 <a href="https://github.com/Jack1412/lifelong-learning-agent/releases/tag/v1.0.0">v1.0.0 实验包</a>。在仓库根目录解压后，运行 <code>bash run_four.sh verify</code> 可以用 CPU 核对已发布记录。重新推理需要支持 BF16 的 CUDA 环境和 Qwen3-0.6B 基座。</p>
+<h3>从空白检查点开始</h3>
+<p>下列命令复现案例一。请使用新的保存路径，程序会拒绝覆盖已有文件。</p>
+<pre><code>bash run_four.sh chat --checkpoint runs/four/release/empty.pt &lt;&lt;'EOF'
+{"write":"XP-9788的电池容量是86千瓦时。"}
+{"ask":"XP-9788的电池容量是多少？"}
+{"write":"XP-9788的百公里耗电量是20度。"}
+{"ask":"XP-9788满电理论续航多少公里？"}
+{"save":"runs/four/example.pt"}
 EOF</code></pre>
+<h3>从另一个进程重载</h3>
+<pre><code>bash run_four.sh chat --checkpoint runs/four/example.pt &lt;&lt;'EOF'
+{"ask":"XP-9788满电理论续航多少公里？"}
+EOF
+
+# 实测输出
+{"answer": "430", "active": true}</code></pre>
+<p>想直接试第 389 条记忆，运行 <code>bash run_four.sh chat</code> 即可。默认检查点为 <code>step1000.pt</code>，约 11 MiB，包含读写器、门控、快速权重和写入计数。原始基座另行加载，回答不需要访问实验日志。</p>
 <div class="links"><strong>沿着源码继续读</strong><ul>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L173-L283">训练回合、键值编码与损失函数</a></li>
 <li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L383-L394">一条陈述如何写入权重</a></li>
-<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L418-L450">双头读取、门控和中层注入</a></li>
-<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/docs/experiment.md">训练细节、实验限制与验证记录</a></li></ul></div>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four.py#L418-L450">双头读取、门控与中层注入</a></li>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/src/lifelong/four_final.py#L189-L230">交换权重的反事实实验</a></li>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/tests/test_four.py">五组自动检查与判分依据</a></li>
+<li><a href="https://github.com/Jack1412/lifelong-learning-agent/blob/v1.0.0/docs/experiment.md">实验报告与逐题记录索引</a></li></ul></div>
 <p class="note">Jack · 代码版本 v1.0.0 · 本文使用 AI 辅助编写与制图。车型及参数均为合成数据，不代表实际产品。</p>
-</article></main>
+</section>
+</article></div></main>
 <footer><a href="../#articles">← 返回全部文章</a><a href="https://github.com/Jack1412/lifelong-learning-agent">GitHub 项目 ↗</a></footer>
-<script>
-const examples={"XP-9559":[2,10,389,97,970],"XP-8825":[779,50,655,74,148],"XP-8288":[29,50,496,87,174]};
-const byId=id=>document.getElementById(id);
-function replay(){
-  const name=byId('car').value;
-  const [i,e,j,c,a]=examples[name];
-  byId('eLabel').textContent='第 '+i+' 条 · 百公里能耗';
-  byId('cLabel').textContent='第 '+j+' 条 · 电池容量';
-  byId('e').textContent=e+' 度';
-  byId('c').textContent=c+' 度';
-  byId('q').textContent=name+' 满电理论续航多少公里？';
-  byId('a').textContent=a+' km';
-  byId('formula').textContent='核对答案　'+c+' ÷ '+e+' × 100 = '+a+' 公里';
-}
-byId('car').addEventListener('change', replay);
-replay();
-</script>
-</body>
-</html>
+</body></html>
